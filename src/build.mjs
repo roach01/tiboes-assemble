@@ -45,7 +45,7 @@ const point = (entry, i) => {
     </li>`;
 };
 const slot = (entry) => `<li class="slot slot--${entry.role}">
-  <a class="person-link" href="${profile(entry)}" aria-label="${escape(entry.name)} (@${entry.handle}) on X">
+  <a class="person-link" href="${profile(entry)}">
     <div class="slot-picture"><img src="${portrait(entry)}" alt="" width="400" height="400" loading="lazy"></div>
     <div class="slot-caption">
       <span class="slot-role">${note(entry)}</span>
@@ -134,7 +134,7 @@ const html = `<!doctype html>
         </div>
       </div>
 
-      <div class="scanner" aria-label="Interactive avatar radar">
+      <section class="scanner" aria-label="Interactive avatar radar">
         <div class="scanner-top">
           <span>${sigil} AVATAR RADAR</span>
           <span><span class="live-dot"></span> ${count} SIGNALS</span>
@@ -151,7 +151,7 @@ const html = `<!doctype html>
           </div>
           <span class="scanner-hint">Select a signal to open X</span>
         </div>
-      </div>
+      </section>
     </section>
 
     <section id="roster" class="roster" aria-labelledby="roster-title">
@@ -163,8 +163,9 @@ const html = `<!doctype html>
         <ul class="contact-sheet">${roster.map(slot).join('')}</ul>
       </div>
     </section>
+  </main>
 
-    <footer class="closing wrap">
+  <footer class="closing wrap">
       <div class="closing-copy">
         ${sigil}
         <div>
@@ -173,8 +174,7 @@ const html = `<!doctype html>
         </div>
       </div>
       <a class="action action--pink" href="${dm}">DM me on X to join</a>
-    </footer>
-  </main>
+  </footer>
 </body>
 </html>
 `;
