@@ -1,0 +1,8 @@
+{
+  "name": "tiboes-assemble",
+  "compatibility_date": "2026-11-27",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "tiboes.lxwkm.com", "custom_domain": true }],
+  "assets": { "directory": "./dist" }
+}
