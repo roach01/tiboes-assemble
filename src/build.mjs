@@ -5,7 +5,7 @@ const thread = 'https://x.com/roach998664/status/2126177603900022961';
 const dm = 'https://x.com/messages/compose?recipient_id=1897817960175300608';
 const title = 'Tiboes Assemble | The Tibo avatar multiverse';
 const description = 'Tiboes Assemble is an independent collection of X avatars inspired by Tibo (@thsottiaux). Browse the roster curated by Jonny (@roach998664).';
-const roles = { original: 'Original', host: 'Collector', variant: 'Variant' };
+const roles = { original: 'Original', variant: 'Variant' };
 const roster = JSON.parse(await readFile(new URL('roster.json', import.meta.url), 'utf8'));
 const dist = new URL('../dist/', import.meta.url);
 const publicDir = new URL('../public/', import.meta.url);
@@ -26,32 +26,30 @@ for (const entry of roster) {
   await access(new URL(portrait(entry).slice(1), publicDir));
 }
 const original = roster.find((entry) => entry.role === 'original');
-const host = roster.find((entry) => entry.role === 'host');
+const host = roster.find((entry) => entry.handle === 'roach998664');
 if (roster[0] !== original || !host) throw new Error('Put the original first and include a collector.');
 
 const orbit = [
   [50, 48], [28, 27], [71, 25], [84, 55], [69, 76],
   [50, 14], [15, 47], [27, 73], [47, 85]
 ];
-const newest = roster.find((entry) => entry.newSignal);
 const count = String(roster.length).padStart(2, '0');
 const point = (entry, i) => {
   const [x, y] = roster.length <= orbit.length ? orbit[i] : i === 0
     ? orbit[0]
     : [50 + 36 * Math.cos(i * 2 * Math.PI / (roster.length - 1)), 48 + 34 * Math.sin(i * 2 * Math.PI / (roster.length - 1))];
-  const label = entry.role === 'original' ? 'ORIGINAL' : entry.newSignal ? 'NEW' : '';
-  return `<li class="blip blip--${entry.role}${entry.newSignal ? ' blip--new' : ''}" style="--x:${x}%;--y:${y}%">
+  return `<li class="blip blip--${entry.role}" style="--x:${x}%;--y:${y}%">
     <a class="blip-link" href="${profile(entry)}" data-handle="@${entry.handle}" data-role="${note(entry)}" ${i === 0 ? 'aria-current="true" ' : ''}aria-label="${escape(entry.name)} (@${entry.handle}), ${note(entry)} on X">
       <img src="${portrait(entry)}" alt="" width="400" height="400"${i === 0 ? ' fetchpriority="high"' : ''}>
     </a>
-    ${label ? '<span class="blip-label">' + label + '</span>' : ''}
+    ${entry.role === 'original' ? '<span class="blip-label">ORIGINAL</span>' : ''}
   </li>`;
 };
-const slot = (entry) => `<li class="slot slot--${entry.role}${entry.newSignal ? ' slot--new' : ''}">
+const slot = (entry) => `<li class="slot slot--${entry.role}">
   <a class="person-link" href="${profile(entry)}">
     <div class="slot-picture" aria-hidden="true"><img src="${portrait(entry)}" alt="${escape(entry.name)}’s X avatar" width="400" height="400" loading="lazy"></div>
     <div class="slot-caption">
-      <span class="slot-role">${entry.newSignal ? 'New signal' : note(entry)}</span>
+      <span class="slot-role">${note(entry)}</span>
       <strong>${escape(entry.name)}</strong>
       <span class="slot-handle">@${entry.handle}</span>
     </div>
@@ -148,10 +146,7 @@ const html = `<!doctype html>
               <span id="readout-role">${note(original)}</span>
               <a id="readout-handle" href="${profile(original)}">@${original.handle}</a>
             </div>
-            <div class="scanner-actions">
-              ${newest ? `<button class="arrival" type="button" data-signal="@${newest.handle}" aria-label="Tune to new signal @${newest.handle}" hidden><span class="live-dot"></span> New signal</button>` : ''}
-              <button class="seek-button" type="button" aria-label="Seek next signal" hidden>Seek</button>
-            </div>
+            <button class="seek-button" type="button" aria-label="Seek next signal" hidden>Seek</button>
           </div>
         </section>
       </div>

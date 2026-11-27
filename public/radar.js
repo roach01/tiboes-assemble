@@ -5,7 +5,6 @@ const links = [...radar.querySelectorAll('.blip-link')];
 const handle = document.querySelector('#readout-handle');
 const role = document.querySelector('#readout-role');
 const seekButton = document.querySelector('.seek-button');
-const arrivalButton = document.querySelector('.arrival');
 const motion = matchMedia('(prefers-reduced-motion: no-preference)');
 const plate = document.createElement('canvas');
 const plateContext = plate.getContext('2d');
@@ -207,11 +206,6 @@ for (const link of links) {
 
 tuned.setAttribute('aria-current', 'true');
 seekButton.addEventListener('click', () => tune(links[(links.indexOf(tuned) + 1) % links.length]));
-const latest = links.find((link) => link.dataset.handle === arrivalButton?.dataset.signal);
-if (latest) {
-  arrivalButton.addEventListener('click', () => tune(latest));
-  arrivalButton.hidden = false;
-}
 seekButton.hidden = false;
 
 if (context && plateContext) {

@@ -191,7 +191,6 @@ canvas { pointer-events: none; }
   transform: translate(-50%, -50%);
 }
 .blip--original { --size: min(43.5cqmin, 215px); --blip-color: var(--acid); z-index: 1; }
-.blip--host { --blip-color: var(--acid); }
 .blip-link {
   display: block;
   position: relative;
@@ -329,30 +328,9 @@ canvas { pointer-events: none; }
 .slot--original .slot-caption { background: var(--acid); color: var(--ink); }
 .slot--original :is(.slot-role, .slot-handle) { color: #3a4630; }
 .slot--original .person-link:focus-visible { outline-color: var(--white); }
-.slot--host .slot-role, .slot--new .slot-role { color: var(--acid); }
 .person-link:hover .slot-picture img, .person-link:focus-visible .slot-picture img { transform: scale(1.09); }
 .person-link:hover .slot-handle { text-decoration: underline; text-underline-offset: 3px; }
 
-
-.scanner-actions { display: flex; align-items: center; flex: none; gap: .55rem; }
-.arrival:not([hidden]) { display: inline-flex; }
-.arrival {
-  align-items: center;
-  gap: .3rem;
-  padding: .35rem .45rem;
-  border: none;
-  border-bottom: 1px solid #91607c;
-  background: transparent;
-  color: var(--pink);
-  font: 500 .66rem/1.1 var(--mono);
-  text-transform: uppercase;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.arrival:hover { color: var(--acid); border-bottom-color: var(--acid); }
-.arrival .live-dot { margin: 0; }
-.blip--new .blip-link { box-shadow: 0 0 15px #e2fb8055, 0 0 0 1px var(--pink); }
-.blip--new .blip-label { background: var(--pink); font-size: clamp(.4rem, 2.05cqmin, .63rem); }
 
 @media (prefers-reduced-motion: no-preference) {
   .action, .blip-link, .slot-picture img { transition: transform .26s cubic-bezier(.2,.75,.3,1); }
@@ -396,9 +374,7 @@ canvas { pointer-events: none; }
   .mast-dm { padding: .54rem .57rem; font-size: .65rem; }
   .brand { font-size: 1rem; gap: 7px; }
   .scanner-top, .scanner-readout { padding-inline: 9px; gap: .35rem; font-size: .65rem; }
-  .scanner-actions { gap: .25rem; }
   .seek-button { margin-block: 2px 3px; padding: .35rem .49rem; font-size: .65rem; }
-  .arrival { padding-inline: .26rem; font-size: .57rem; }
 }
 @media (max-height: 620px) and (max-width: 767px) and (orientation: portrait) {
   h1 { font-size: clamp(32px, 10.95vw, 66px); }
