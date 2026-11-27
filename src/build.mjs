@@ -31,7 +31,7 @@ if (roster[0] !== original || !host) throw new Error('Put the original first and
 
 const orbit = [
   [50, 48], [28, 27], [71, 25], [83, 55],
-  [66, 75], [27, 71]
+  [68, 77], [50, 14], [15, 48], [27, 74]
 ];
 const radarRoster = roster.slice(0, orbit.length);
 const count = String(radarRoster.length).padStart(2, '0');
@@ -145,11 +145,11 @@ const html = `<!doctype html>
           <ol class="blips" aria-label="Avatars on radar">${radarRoster.map(point).join('')}</ol>
         </div>
         <div class="scanner-readout">
-          <div class="readout-person">
+          <div class="readout-person" aria-live="polite" aria-atomic="true">
             <span id="readout-role">${note(original)}</span>
-            <span id="readout-handle">@${original.handle}</span>
+            <a id="readout-handle" href="${profile(original)}">@${original.handle}</a>
           </div>
-          <span class="scanner-hint">Select a signal to open X</span>
+          <button class="seek-button" type="button" aria-label="Seek next signal" hidden>Seek</button>
         </div>
       </section>
     </section>

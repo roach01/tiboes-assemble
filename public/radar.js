@@ -4,6 +4,7 @@ const radar = canvas.parentElement;
 const links = [...radar.querySelectorAll('.blip-link')];
 const handle = document.querySelector('#readout-handle');
 const role = document.querySelector('#readout-role');
+const seekButton = document.querySelector('.seek-button');
 const motion = matchMedia('(prefers-reduced-motion: no-preference)');
 const plate = document.createElement('canvas');
 const plateContext = plate.getContext('2d');
@@ -16,10 +17,12 @@ let points = [];
 let hovering = null;
 let focused = null;
 let frame;
-let scanStart;
+let tuned = origin;
 
 function show(link) {
+  if (handle.textContent === link.dataset.handle) return;
   handle.textContent = link.dataset.handle;
+  handle.href = link.href;
   role.textContent = link.dataset.role;
 }
 
@@ -106,7 +109,7 @@ function paint(angle) {
   if (!width || !height) return;
   const center = points[links.indexOf(origin)];
   const [cx, cy] = center;
-  const selected = hovering || focused;
+  const selected = hovering || focused || tuned;
   context.clearRect(0, 0, width, height);
   context.drawImage(plate, 0, 0, width, height);
 
@@ -149,33 +152,56 @@ function resize() {
   paint();
 }
 
-function sweep(now) {
-  scanStart ??= now;
-  const progress = (now - scanStart) / 2200;
-  if (progress < 1 && motion.matches) {
-    paint(-1.8 + progress * TAU);
-    frame = requestAnimationFrame(sweep);
-  } else {
-    frame = undefined;
-    paint();
+function startSweep(duration, startAngle, arc) {
+  cancelAnimationFrame(frame);
+  let startTime;
+  function sweep(now) {
+    startTime ??= now;
+    const progress = (now - startTime) / duration;
+    if (progress < 1 && motion.matches) {
+      paint(startAngle + progress * arc);
+      frame = requestAnimationFrame(sweep);
+    } else {
+      frame = undefined;
+      paint();
+    }
   }
+  frame = requestAnimationFrame(sweep);
 }
 
 function update() {
-  const selected = hovering || focused || origin;
-  show(selected);
+  show(hovering || focused || tuned);
   if (context && frame === undefined) paint();
 }
 
+function seekNext() {
+  tuned.removeAttribute('aria-current');
+  tuned = links[(links.indexOf(tuned) + 1) % links.length];
+  tuned.setAttribute('aria-current', 'true');
+  update();
+  if (context && points.length && motion.matches) {
+    const [cx, cy] = points[links.indexOf(origin)];
+    const [x, y] = points[links.indexOf(tuned)];
+    const target = Math.atan2(y - cy, x - cx);
+    startSweep(420, target - 1.2, 1.2);
+  }
+}
+
 for (const link of links) {
-  link.addEventListener('pointerenter', () => { hovering = link; update(); });
+  link.addEventListener('pointerenter', (event) => {
+    if (event.pointerType !== 'touch') { hovering = link; update(); }
+  });
   link.addEventListener('pointerleave', () => { hovering = null; update(); });
   link.addEventListener('focus', () => { focused = link; update(); });
   link.addEventListener('blur', () => { focused = null; update(); });
 }
 
+tuned.setAttribute('aria-current', 'true');
+seekButton.addEventListener('click', seekNext);
+seekButton.hidden = false;
+
 if (context && plateContext) {
   new ResizeObserver(resize).observe(radar);
   radar.querySelector('.rings').classList.add('is-painted');
-  if (motion.matches) frame = requestAnimationFrame(sweep);
+  if (motion.matches) startSweep(2200, -1.8, TAU);
 }

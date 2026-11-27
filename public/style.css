@@ -204,6 +204,19 @@ canvas { pointer-events: none; }
   object-fit: cover;
 }
 .blip-link:hover, .blip-link:focus-visible { transform: scale(1.11); }
+.blip-link[aria-current="true"] { border-color: var(--acid); }
+.blip:not(.blip--original) .blip-link[aria-current="true"]::before {
+  content: '';
+  position: absolute;
+  top: 4%;
+  right: 4%;
+  width: .52rem;
+  aspect-ratio: 1;
+  z-index: 1;
+  background: var(--pink);
+  border-radius: 50%;
+  box-shadow: 0 0 9px var(--pink);
+}
 .blip:focus-within, .blip:hover { z-index: 2; }
 .blip-label {
   position: absolute;
@@ -219,8 +232,40 @@ canvas { pointer-events: none; }
 }
 .readout-person { display: flex; flex-wrap: wrap; align-items: center; gap: 5px .8em; color: var(--white); }
 #readout-role { color: var(--acid); }
-#readout-handle { text-transform: none; letter-spacing: 0; white-space: nowrap; }
-.scanner-hint { text-align: right; color: var(--muted); }
+#readout-handle { text-transform: none; letter-spacing: 0; white-space: nowrap; text-underline-offset: .24em; text-decoration-color: #9c648a; }
+#readout-handle:hover { color: var(--pink); }
+.seek-button:not([hidden]) { display: inline-flex; }
+.seek-button {
+  align-items: center;
+  gap: .45rem;
+  flex: none;
+  min-height: 44px;
+  margin-block: 4px 5px;
+  padding: .4rem .75rem;
+  border: 1px solid var(--acid);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--acid) 8%, transparent);
+  color: var(--acid);
+  box-shadow: 0 2px 0 var(--acid);
+  font: 500 .72rem/1 var(--mono);
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.seek-button::before {
+  content: '';
+  width: .44rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--pink);
+  box-shadow: 0 0 8px var(--pink);
+}
+.seek-button:hover {
+  border-color: var(--pink);
+  background: color-mix(in srgb, var(--pink) 14%, transparent);
+  box-shadow: 0 2px 0 var(--pink), 0 0 12px color-mix(in srgb, var(--acid) 35%, transparent);
+}
+.seek-button:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; }
 
 .roster {
   --paper: #ff97ba;
@@ -237,7 +282,7 @@ canvas { pointer-events: none; }
 .roster :focus-visible { outline-color: var(--ink); }
 .contact-sheet {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 3px;
   padding: 10px;
   background: var(--ink);
@@ -280,15 +325,19 @@ canvas { pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
   .action, .blip-link, .slot-picture img { transition: transform .26s cubic-bezier(.2,.75,.3,1); }
+  .seek-button { transition: transform .11s ease; }
+  .seek-button:active { transform: translateY(2px); box-shadow: none; }
 }
 @media (max-width: 1190px) {
   .wrap { width: min(100% - 72px, 1392px); }
   h1 { font-size: clamp(62px, 10.55vw, 131px); }
 }
+@media (max-width: 1080px) {
+  .contact-sheet { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 @media (max-width: 930px) {
   .wrap { width: calc(100% - 48px); }
   .hero { gap: 16px; }
-  .scanner-hint { font-size: .63rem; }
 }
 @media (max-width: 767px) {
   .wrap { width: calc(100% - 36px); }
@@ -304,16 +353,17 @@ canvas { pointer-events: none; }
   .action { min-height: 45px; padding: 11px 13px; font-size: .94rem; }
   .sub-action { font-size: .87rem; }
   .scanner-top, .scanner-readout { min-height: 42px; padding-inline: 12px; font-size: .67rem; }
-  .blip { --size: clamp(40px, 12vw, 89px); }
+  .blip { --size: clamp(44px, 12vw, 89px); }
   .blip--original { --size: clamp(88px, 26vw, 181px); }
   .blip-link { padding: 2px; }
   .blip-link::after { inset: -5px; }
-  .contact-sheet { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .contact-sheet { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 420px) {
   .roster-heading { align-items: start; flex-direction: column; gap: 7px; margin-bottom: 13px; }
   .hero-actions .sub-action { padding-block: 7px; }
-  .contact-sheet { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .closing { flex-direction: column; align-items: start; padding-block: 31px 39px; }
   .closing-copy { gap: 12px; }
   .closing-copy .sigil { font-size: 1.6rem; }
