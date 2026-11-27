@@ -140,6 +140,7 @@ function resize() {
   const box = radar.getBoundingClientRect();
   width = box.width;
   height = box.height;
+  if (!width || !height) return;
   ratio = Math.min(devicePixelRatio || 1, 2);
   for (const surface of [canvas, plate]) {
     surface.width = Math.round(width * ratio);

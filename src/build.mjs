@@ -29,24 +29,34 @@ const original = roster.find((entry) => entry.role === 'original');
 const host = roster.find((entry) => entry.role === 'host');
 if (roster[0] !== original || !host) throw new Error('Put the original first and include a collector.');
 
-const size = Math.ceil(Math.sqrt(roster.length));
-const center = Math.floor(size / 2) * (size + 1);
-const cells = [center, ...Array.from({ length: size * size }, (_, i) => i).filter((i) => i !== center)];
+const orbit = [
+  [50, 48], [28, 27], [71, 25], [84, 55], [69, 76],
+  [50, 14], [15, 47], [27, 73], [47, 85]
+];
 const newest = roster.find((entry) => entry.newSignal);
 const count = String(roster.length).padStart(2, '0');
 const point = (entry, i) => {
-  const cell = cells[i];
-  const x = (cell % size + .5) * 100 / size;
-  const y = (Math.floor(cell / size) + .5) * 100 / size;
-  const label = entry.role === 'original' ? 'ORIGINAL' : entry.newSignal ? 'NEW SIGNAL' : '';
+  const [x, y] = roster.length <= orbit.length ? orbit[i] : i === 0
+    ? orbit[0]
+    : [50 + 36 * Math.cos(i * 2 * Math.PI / (roster.length - 1)), 48 + 34 * Math.sin(i * 2 * Math.PI / (roster.length - 1))];
+  const label = entry.role === 'original' ? 'ORIGINAL' : entry.newSignal ? 'NEW' : '';
   return `<li class="blip blip--${entry.role}${entry.newSignal ? ' blip--new' : ''}" style="--x:${x}%;--y:${y}%">
-      <a class="blip-link" href="${profile(entry)}" data-handle="@${entry.handle}" data-role="${note(entry)}" ${i === 0 ? 'aria-current="true" ' : ''}aria-label="${escape(entry.name)} (@${entry.handle}), ${note(entry)} on X">
-        <img src="${portrait(entry)}" alt="" width="400" height="400"${i === 0 ? ' fetchpriority="high"' : ''}>
-        ${label ? '<span class="blip-label">' + label + '</span>' : ''}
-        <span class="tile-handle" aria-hidden="true">@${entry.handle}</span>
-      </a>
-    </li>`;
+    <a class="blip-link" href="${profile(entry)}" data-handle="@${entry.handle}" data-role="${note(entry)}" ${i === 0 ? 'aria-current="true" ' : ''}aria-label="${escape(entry.name)} (@${entry.handle}), ${note(entry)} on X">
+      <img src="${portrait(entry)}" alt="" width="400" height="400"${i === 0 ? ' fetchpriority="high"' : ''}>
+    </a>
+    ${label ? '<span class="blip-label">' + label + '</span>' : ''}
+  </li>`;
 };
+const slot = (entry) => `<li class="slot slot--${entry.role}${entry.newSignal ? ' slot--new' : ''}">
+  <a class="person-link" href="${profile(entry)}">
+    <div class="slot-picture"><img src="${portrait(entry)}" alt="" width="400" height="400" loading="lazy"></div>
+    <div class="slot-caption">
+      <span class="slot-role">${entry.newSignal ? 'New signal' : note(entry)}</span>
+      <strong>${escape(entry.name)}</strong>
+      <span class="slot-handle">@${entry.handle}</span>
+    </div>
+  </a>
+</li>`;
 const schema = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -77,7 +87,7 @@ const html = `<!doctype html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0b0810">
+  <meta name="theme-color" content="#100b18">
   <title>${escape(title)}</title>
   <meta name="description" content="${escape(description)}">
   <link rel="canonical" href="${base}/">
@@ -108,45 +118,67 @@ const html = `<!doctype html>
   <a class="skip" href="#roster">Skip to avatars</a>
   <header class="mast wrap">
     <a class="brand" href="/" aria-label="Tiboes Assemble home">${sigil}<span>TIBOES<span class="brand-accent">.</span></span></a>
-    <a class="source-link" href="${thread}">Original X thread</a>
+    <nav aria-label="Main navigation">
+      <a class="nav-roster" href="#roster">Roster</a>
+      <a class="nav-radar" href="#radar">Radar</a>
+      <a class="nav-thread" href="${thread}">X thread</a>
+    </nav>
     <a class="mast-dm" href="${dm}">DM to join</a>
   </header>
 
-  <main class="cabinet wrap" id="main">
-    <section id="roster" class="scanner" aria-label="Tiboes avatar radar" tabindex="-1">
-      <div class="scanner-top">
-        <span>${sigil} AVATAR RADAR</span>
-        <span><span class="live-dot"></span> ${count} SIGNALS</span>
-      </div>
-      <div class="scanner-well">
-        <div class="scanner-screen" style="--grid-size:${size}">
-          <div class="rings" aria-hidden="true"></div>
-          <canvas id="radar-art" aria-hidden="true"></canvas>
-          <ol class="blips" role="list" aria-label="Avatars on radar">${roster.map(point).join('')}</ol>
+  <main id="main">
+    <section id="roster" class="roster" aria-labelledby="roster-title" tabindex="-1">
+      <div class="wrap">
+        <div class="roster-heading">
+          <h2 id="roster-title">THE ROSTER<span>.</span></h2>
+          <a href="#radar">Back to radar</a>
         </div>
+        <ul class="contact-sheet" role="list" style="--count:${roster.length}">${roster.map(slot).join('')}</ul>
       </div>
     </section>
 
-    <section class="console" aria-labelledby="page-title">
-      <div class="console-heading">
-        <h1 id="page-title"><span>TIBOES</span> <span>ASSEMBLE</span></h1>
-        <p class="hero-description">One Tibo. Many Tiboes.</p>
-      </div>
-      <div class="console-controls">
-        ${newest ? `<button class="arrival" type="button" data-signal="@${newest.handle}" aria-label="Tune to new signal @${newest.handle}" hidden><span class="live-dot"></span><span>New signal <b>@${newest.handle}</b></span></button>` : ''}
-        <div class="scanner-readout">
-          <div class="readout-person" aria-live="polite" aria-atomic="true">
-            <span id="readout-role">${note(original)}</span>
-            <a id="readout-handle" href="${profile(original)}">@${original.handle}</a>
-          </div>
-          <button class="seek-button" type="button" aria-label="Seek next signal" hidden>Seek</button>
+    <section id="radar" class="hero wrap" aria-labelledby="page-title" tabindex="-1">
+      <div class="hero-copy">
+        <p class="kicker"><span class="live-dot"></span> THE TIBO MULTIVERSE</p>
+        <h1 id="page-title"><span>TIBOES</span> <span class="title-pink">ASSEMBLE</span></h1>
+        <p class="hero-description"><strong>One Tibo. Many Tiboes.</strong> <br> <span>An X avatar collection that started with <a href="${profile(original)}">@${original.handle}</a>.</span></p>
+        <div class="hero-actions">
+          <a class="action" href="${dm}">${sigil} DM me on X to join</a>
+          <a class="sub-action" href="#roster">Meet the Tiboes</a>
         </div>
+      </div>
+
+      <div class="scanner-space">
+        <section class="scanner" aria-label="Interactive avatar radar">
+          <div class="scanner-top">
+            <span>${sigil} AVATAR RADAR</span>
+            <span><span class="live-dot"></span> ${count} SIGNALS</span>
+          </div>
+          <div class="scanner-screen">
+            <div class="rings" aria-hidden="true"></div>
+            <canvas id="radar-art" aria-hidden="true"></canvas>
+            <ol class="blips" role="list" aria-label="Avatars on radar">${roster.map(point).join('')}</ol>
+          </div>
+          <div class="scanner-readout">
+            <div class="readout-person" aria-live="polite" aria-atomic="true">
+              <span id="readout-role">${note(original)}</span>
+              <a id="readout-handle" href="${profile(original)}">@${original.handle}</a>
+            </div>
+            <div class="scanner-actions">
+              ${newest ? `<button class="arrival" type="button" data-signal="@${newest.handle}" aria-label="Tune to new signal @${newest.handle}" hidden><span class="live-dot"></span> New signal</button>` : ''}
+              <button class="seek-button" type="button" aria-label="Seek next signal" hidden>Seek</button>
+            </div>
+          </div>
+        </section>
       </div>
     </section>
   </main>
 
-  <footer class="closing wrap">
-    <p>Want your avatar removed? <a href="${dm}">DM me on X.</a></p>
+  <footer class="closing">
+    <a href="#roster" class="roster-tab">
+      <span class="wrap"><strong>THE ROSTER<span>.</span></strong><span>View all ${roster.length} avatars</span></span>
+    </a>
+    <p class="wrap">Want your avatar removed? <a href="${dm}">DM me on X.</a></p>
   </footer>
 </body>
 </html>
