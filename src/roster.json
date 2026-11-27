@@ -54,5 +54,13 @@
     "role": "host",
     "source": "https://x.com/roach998664/status/2126177603900022961",
     "avatarSource": "https://pbs.twimg.com/profile_images/2119745358985392128/FwHPLx72_400x400.jpg"
+  },
+  {
+    "handle": "xiax0603",
+    "name": "xiax｜AI & Agents",
+    "role": "variant",
+    "source": "https://x.com/roach998664/status/2126352453327347986",
+    "avatarSource": "https://pbs.twimg.com/profile_images/2106557854895509504/5MNfNPOr_400x400.jpg",
+    "newSignal": true
   }
 ]

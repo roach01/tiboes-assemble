@@ -1,6 +1,6 @@
 import { access, cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 
-const base = 'https://tiboes.lxwkm.com';
+const base = 'https://tiboes.here';
 const thread = 'https://x.com/roach998664/status/2126177603900022961';
 const dm = 'https://x.com/messages/compose?recipient_id=1897817960175300608';
 const title = 'Tiboes Assemble | The Tibo avatar multiverse';
@@ -29,31 +29,24 @@ const original = roster.find((entry) => entry.role === 'original');
 const host = roster.find((entry) => entry.role === 'host');
 if (roster[0] !== original || !host) throw new Error('Put the original first and include a collector.');
 
-const orbit = [
-  [50, 48], [28, 27], [71, 25], [83, 55],
-  [68, 77], [50, 14], [15, 48], [27, 74]
-];
-const radarRoster = roster.slice(0, orbit.length);
-const count = String(radarRoster.length).padStart(2, '0');
+const size = Math.ceil(Math.sqrt(roster.length));
+const center = Math.floor(size / 2) * (size + 1);
+const cells = [center, ...Array.from({ length: size * size }, (_, i) => i).filter((i) => i !== center)];
+const newest = roster.find((entry) => entry.newSignal);
+const count = String(roster.length).padStart(2, '0');
 const point = (entry, i) => {
-  const [x, y] = orbit[i];
-  return `<li class="blip blip--${entry.role}" style="--x:${x}%;--y:${y}%">
-      <a class="blip-link" href="${profile(entry)}" data-handle="@${entry.handle}" data-role="${note(entry)}" aria-label="${escape(entry.name)} (@${entry.handle}), ${note(entry)} on X">
+  const cell = cells[i];
+  const x = (cell % size + .5) * 100 / size;
+  const y = (Math.floor(cell / size) + .5) * 100 / size;
+  const label = entry.role === 'original' ? 'ORIGINAL' : entry.newSignal ? 'NEW SIGNAL' : '';
+  return `<li class="blip blip--${entry.role}${entry.newSignal ? ' blip--new' : ''}" style="--x:${x}%;--y:${y}%">
+      <a class="blip-link" href="${profile(entry)}" data-handle="@${entry.handle}" data-role="${note(entry)}" ${i === 0 ? 'aria-current="true" ' : ''}aria-label="${escape(entry.name)} (@${entry.handle}), ${note(entry)} on X">
         <img src="${portrait(entry)}" alt="" width="400" height="400"${i === 0 ? ' fetchpriority="high"' : ''}>
+        ${label ? '<span class="blip-label">' + label + '</span>' : ''}
+        <span class="tile-handle" aria-hidden="true">@${entry.handle}</span>
       </a>
-      ${entry.role === 'original' ? '<span class="blip-label">ORIGINAL</span>' : ''}
     </li>`;
 };
-const slot = (entry) => `<li class="slot slot--${entry.role}">
-  <a class="person-link" href="${profile(entry)}">
-    <div class="slot-picture"><img src="${portrait(entry)}" alt="" width="400" height="400" loading="lazy"></div>
-    <div class="slot-caption">
-      <span class="slot-role">${note(entry)}</span>
-      <strong>${escape(entry.name)}</strong>
-      <span class="slot-handle">@${entry.handle}</span>
-    </div>
-  </a>
-</li>`;
 const schema = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -83,8 +76,8 @@ const html = `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#100b18">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0810">
   <title>${escape(title)}</title>
   <meta name="description" content="${escape(description)}">
   <link rel="canonical" href="${base}/">
@@ -96,7 +89,7 @@ const html = `<!doctype html>
   <meta property="og:image" content="${base}/assets/share.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Tiboes Assemble in acid green and pink with the original Tibo portrait in a radar ring.">
+  <meta property="og:image:alt" content="Tiboes Assemble in acid green and pink with the original Tibo portrait and eight surrounding avatars.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:creator" content="@${host.handle}">
   <meta name="twitter:title" content="Tiboes Assemble">
@@ -112,38 +105,35 @@ const html = `<!doctype html>
   <script type="module" src="/radar.js"></script>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
+  <a class="skip" href="#roster">Skip to avatars</a>
   <header class="mast wrap">
     <a class="brand" href="/" aria-label="Tiboes Assemble home">${sigil}<span>TIBOES<span class="brand-accent">.</span></span></a>
-    <nav aria-label="Main navigation">
-      <a href="#roster">Roster</a>
-      <a href="${thread}">X thread</a>
-    </nav>
+    <a class="source-link" href="${thread}">Original X thread</a>
     <a class="mast-dm" href="${dm}">DM to join</a>
   </header>
 
-  <main id="main">
-    <section class="hero wrap" aria-labelledby="page-title">
-      <div class="hero-copy">
-        <p class="kicker"><span class="live-dot"></span> THE TIBO MULTIVERSE</p>
-        <h1 id="page-title"><span>TIBOES</span> <span class="title-pink">ASSEMBLE</span></h1>
-        <p class="hero-description"><strong>One Tibo. Many Tiboes.</strong> <br> An X avatar collection that started with <a href="${profile(original)}">@${original.handle}</a>.</p>
-        <div class="hero-actions">
-          <a class="action" href="${dm}">${sigil} DM me on X to join</a>
-          <a class="sub-action" href="#roster">Meet the Tiboes</a>
-        </div>
+  <main class="cabinet wrap" id="main">
+    <section id="roster" class="scanner" aria-label="Tiboes avatar radar" tabindex="-1">
+      <div class="scanner-top">
+        <span>${sigil} AVATAR RADAR</span>
+        <span><span class="live-dot"></span> ${count} SIGNALS</span>
       </div>
-
-      <section class="scanner" aria-label="Interactive avatar radar">
-        <div class="scanner-top">
-          <span>${sigil} AVATAR RADAR</span>
-          <span><span class="live-dot"></span> ${count} SIGNALS</span>
-        </div>
-        <div class="scanner-screen">
+      <div class="scanner-well">
+        <div class="scanner-screen" style="--grid-size:${size}">
           <div class="rings" aria-hidden="true"></div>
           <canvas id="radar-art" aria-hidden="true"></canvas>
-          <ol class="blips" aria-label="Avatars on radar">${radarRoster.map(point).join('')}</ol>
+          <ol class="blips" role="list" aria-label="Avatars on radar">${roster.map(point).join('')}</ol>
         </div>
+      </div>
+    </section>
+
+    <section class="console" aria-labelledby="page-title">
+      <div class="console-heading">
+        <h1 id="page-title"><span>TIBOES</span> <span>ASSEMBLE</span></h1>
+        <p class="hero-description">One Tibo. Many Tiboes.</p>
+      </div>
+      <div class="console-controls">
+        ${newest ? `<button class="arrival" type="button" data-signal="@${newest.handle}" aria-label="Tune to new signal @${newest.handle}" hidden><span class="live-dot"></span><span>New signal <b>@${newest.handle}</b></span></button>` : ''}
         <div class="scanner-readout">
           <div class="readout-person" aria-live="polite" aria-atomic="true">
             <span id="readout-role">${note(original)}</span>
@@ -151,29 +141,12 @@ const html = `<!doctype html>
           </div>
           <button class="seek-button" type="button" aria-label="Seek next signal" hidden>Seek</button>
         </div>
-      </section>
-    </section>
-
-    <section id="roster" class="roster" aria-labelledby="roster-title">
-      <div class="wrap">
-        <div class="roster-heading">
-          <h2 id="roster-title">THE ROSTER<span>.</span></h2>
-          <a href="${thread}">View the original X thread</a>
-        </div>
-        <ul class="contact-sheet">${roster.map(slot).join('')}</ul>
       </div>
     </section>
   </main>
 
   <footer class="closing wrap">
-      <div class="closing-copy">
-        ${sigil}
-        <div>
-          <h2>Got a Tibo avatar?</h2>
-          <p>Send it to <a href="${profile(host)}">@${host.handle}</a> on X.</p>
-        </div>
-      </div>
-      <a class="action action--pink" href="${dm}">DM me on X to join</a>
+    <p>Want your avatar removed? <a href="${dm}">DM me on X.</a></p>
   </footer>
 </body>
 </html>
@@ -185,7 +158,7 @@ await mkdir(dist);
 await cp(publicDir, dist, { recursive: true });
 await Promise.all([
   writeFile(new URL('index.html', dist), html),
-  writeFile(new URL('llms.txt', dist), `# Tiboes Assemble\n\n> ${description}\n\n- [Avatar roster](${base}/#roster)\n- [Original X thread](${thread})\n- [DM Jonny to join](${dm})\n\n## Accounts\n\n${people}\n`),
+  writeFile(new URL('llms.txt', dist), `# Tiboes Assemble\n\n> ${description}\n\n- [Avatar roster](${base}/#roster)\n- [Original X thread](${thread})\n- [DM Jonny to join or request avatar removal](${dm})\n\n## Accounts\n\n${people}\n`),
   writeFile(new URL('robots.txt', dist), `User-agent: *\nAllow: /\n\nSitemap: ${base}/sitemap.xml\n`),
   writeFile(new URL('sitemap.xml', dist), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${base}/</loc></url></urlset>\n`)
 ]);

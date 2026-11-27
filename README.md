@@ -15,10 +15,10 @@ Open http://127.0.0.1:4173. The generated site has no runtime dependencies and t
 
 ## Update the roster
 
-Edit `src/roster.json` and add a matching 400×400 WebP to `public/assets/avatars/` using the lowercase X handle as the filename. Record the source post and avatar URL in the entry. Keep the original first so it occupies the radar center. The radar can show up to eight portraits and the contact sheet lists the entire roster.
+Edit `src/roster.json` and add a matching 400×400 WebP to `public/assets/avatars/` using the lowercase X handle as the filename. Record the source post and avatar URL in the entry. Keep the original first so it occupies the radar center. The radar lays out the entire roster in one view. Mark the latest discovery with `"newSignal": true` and clear the marker from the prior discovery.
 
 The build generates the sitemap, crawler files, and linked data from the roster. Font licenses are included beside the font files.
 
 ## Deploy
 
-From an authenticated Cloudflare Wrangler session with access to the domain, run `npm run deploy`. Wrangler serves `dist/` on `tiboes.lxwkm.com` as a static Worker.
+From an authenticated Cloudflare Wrangler session with access to the domain, run `npm run deploy`. Wrangler serves `dist/` on `tiboes.here` and `tiboes.lxwkm.com` as a static Worker. The canonical URL is `https://tiboes.here/`.

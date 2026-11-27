@@ -3,6 +3,9 @@
   "compatibility_date": "2026-11-27",
   "workers_dev": false,
   "preview_urls": false,
-  "routes": [{ "pattern": "tiboes.lxwkm.com", "custom_domain": true }],
+  "routes": [
+    { "pattern": "tiboes.here", "custom_domain": true },
+    { "pattern": "tiboes.lxwkm.com", "custom_domain": true }
+  ],
   "assets": { "directory": "./dist" }
 }

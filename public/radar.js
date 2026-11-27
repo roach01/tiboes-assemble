@@ -5,6 +5,7 @@ const links = [...radar.querySelectorAll('.blip-link')];
 const handle = document.querySelector('#readout-handle');
 const role = document.querySelector('#readout-role');
 const seekButton = document.querySelector('.seek-button');
+const arrivalButton = document.querySelector('.arrival');
 const motion = matchMedia('(prefers-reduced-motion: no-preference)');
 const plate = document.createElement('canvas');
 const plateContext = plate.getContext('2d');
@@ -18,6 +19,7 @@ let hovering = null;
 let focused = null;
 let frame;
 let tuned = origin;
+let lockTimer;
 
 function show(link) {
   if (handle.textContent === link.dataset.handle) return;
@@ -174,11 +176,17 @@ function update() {
   if (context && frame === undefined) paint();
 }
 
-function seekNext() {
+function tune(link) {
   tuned.removeAttribute('aria-current');
-  tuned = links[(links.indexOf(tuned) + 1) % links.length];
+  tuned = link;
   tuned.setAttribute('aria-current', 'true');
+  hovering = null;
   update();
+  if (motion.matches) {
+    clearTimeout(lockTimer);
+    radar.classList.add('is-seeking');
+    lockTimer = setTimeout(() => radar.classList.remove('is-seeking'), 160);
+  }
   if (context && points.length && motion.matches) {
     const [cx, cy] = points[links.indexOf(origin)];
     const [x, y] = points[links.indexOf(tuned)];
@@ -197,7 +205,12 @@ for (const link of links) {
 }
 
 tuned.setAttribute('aria-current', 'true');
-seekButton.addEventListener('click', seekNext);
+seekButton.addEventListener('click', () => tune(links[(links.indexOf(tuned) + 1) % links.length]));
+const latest = links.find((link) => link.dataset.handle === arrivalButton?.dataset.signal);
+if (latest) {
+  arrivalButton.addEventListener('click', () => tune(latest));
+  arrivalButton.hidden = false;
+}
 seekButton.hidden = false;
 
 if (context && plateContext) {
