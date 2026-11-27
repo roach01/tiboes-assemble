@@ -4,7 +4,7 @@ const base = 'https://tiboes.here';
 const thread = 'https://x.com/roach998664/status/2126177603900022961';
 const dm = 'https://x.com/messages/compose?recipient_id=1897817960175300608';
 const title = 'Tiboes Assemble | The Tibo avatar multiverse';
-const description = 'One Tibo. Many Tiboes. Explore the X avatars inspired by Tibo (@thsottiaux), collected by Jonny (@roach998664). DM Jonny on X to join.';
+const description = 'Tiboes Assemble is an independent collection of X avatars inspired by Tibo (@thsottiaux). Browse the roster curated by Jonny (@roach998664).';
 const roles = { original: 'Original', host: 'Collector', variant: 'Variant' };
 const roster = JSON.parse(await readFile(new URL('roster.json', import.meta.url), 'utf8'));
 const dist = new URL('../dist/', import.meta.url);
@@ -49,7 +49,7 @@ const point = (entry, i) => {
 };
 const slot = (entry) => `<li class="slot slot--${entry.role}${entry.newSignal ? ' slot--new' : ''}">
   <a class="person-link" href="${profile(entry)}">
-    <div class="slot-picture"><img src="${portrait(entry)}" alt="" width="400" height="400" loading="lazy"></div>
+    <div class="slot-picture" aria-hidden="true"><img src="${portrait(entry)}" alt="${escape(entry.name)}’s X avatar" width="400" height="400" loading="lazy"></div>
     <div class="slot-caption">
       <span class="slot-role">${entry.newSignal ? 'New signal' : note(entry)}</span>
       <strong>${escape(entry.name)}</strong>
@@ -118,33 +118,17 @@ const html = `<!doctype html>
   <a class="skip" href="#roster">Skip to avatars</a>
   <header class="mast wrap">
     <a class="brand" href="/" aria-label="Tiboes Assemble home">${sigil}<span>TIBOES<span class="brand-accent">.</span></span></a>
-    <nav aria-label="Main navigation">
-      <a class="nav-roster" href="#roster">Roster</a>
-      <a class="nav-radar" href="#radar">Radar</a>
-      <a class="nav-thread" href="${thread}">X thread</a>
-    </nav>
-    <a class="mast-dm" href="${dm}">DM to join</a>
+    <a class="mast-dm" href="${dm}" aria-label="DM to join / out: request to join or have your avatar removed" title="DM Jonny to join or request avatar removal">DM to join / out</a>
   </header>
 
   <main id="main">
-    <section id="roster" class="roster" aria-labelledby="roster-title" tabindex="-1">
-      <div class="wrap">
-        <div class="roster-heading">
-          <h2 id="roster-title">THE ROSTER<span>.</span></h2>
-          <a href="#radar">Back to radar</a>
-        </div>
-        <ul class="contact-sheet" role="list" style="--count:${roster.length}">${roster.map(slot).join('')}</ul>
-      </div>
-    </section>
-
     <section id="radar" class="hero wrap" aria-labelledby="page-title" tabindex="-1">
       <div class="hero-copy">
         <p class="kicker"><span class="live-dot"></span> THE TIBO MULTIVERSE</p>
         <h1 id="page-title"><span>TIBOES</span> <span class="title-pink">ASSEMBLE</span></h1>
         <p class="hero-description"><strong>One Tibo. Many Tiboes.</strong> <br> <span>An X avatar collection that started with <a href="${profile(original)}">@${original.handle}</a>.</span></p>
         <div class="hero-actions">
-          <a class="action" href="${dm}">${sigil} DM me on X to join</a>
-          <a class="sub-action" href="#roster">Meet the Tiboes</a>
+          <a class="action" href="${thread}">${sigil} Original X thread</a>
         </div>
       </div>
 
@@ -172,14 +156,17 @@ const html = `<!doctype html>
         </section>
       </div>
     </section>
-  </main>
 
-  <footer class="closing">
-    <a href="#roster" class="roster-tab">
-      <span class="wrap"><strong>THE ROSTER<span>.</span></strong><span>View all ${roster.length} avatars</span></span>
-    </a>
-    <p class="wrap">Want your avatar removed? <a href="${dm}">DM me on X.</a></p>
-  </footer>
+    <section id="roster" class="roster" aria-labelledby="roster-title" tabindex="-1">
+      <div class="wrap">
+        <div class="roster-heading">
+          <h2 id="roster-title">THE ROSTER<span>.</span></h2>
+          <a href="${thread}">Original X thread</a>
+        </div>
+        <ul class="contact-sheet" role="list" style="--count:${roster.length}">${roster.map(slot).join('')}</ul>
+      </div>
+    </section>
+  </main>
 </body>
 </html>
 `;
@@ -190,7 +177,7 @@ await mkdir(dist);
 await cp(publicDir, dist, { recursive: true });
 await Promise.all([
   writeFile(new URL('index.html', dist), html),
-  writeFile(new URL('llms.txt', dist), `# Tiboes Assemble\n\n> ${description}\n\n- [Avatar roster](${base}/#roster)\n- [Original X thread](${thread})\n- [DM Jonny to join or request avatar removal](${dm})\n\n## Accounts\n\n${people}\n`),
+  writeFile(new URL('llms.txt', dist), `# Tiboes Assemble\n\n> ${description}\n\nThe original Tibo is [@${original.handle}](${profile(original)}). The other portraits are avatar variants from the thread. [@${host.handle}](${profile(host)}) is the collector and contact.\n\n- [Avatar roster](${base}/#roster)\n- [Original X thread](${thread})\n- [DM Jonny to join or request avatar removal](${dm})\n\n## Accounts\n\n${people}\n`),
   writeFile(new URL('robots.txt', dist), `User-agent: *\nAllow: /\n\nSitemap: ${base}/sitemap.xml\n`),
   writeFile(new URL('sitemap.xml', dist), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${base}/</loc></url></urlset>\n`)
 ]);
