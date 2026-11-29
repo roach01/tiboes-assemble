@@ -51,7 +51,7 @@ const slot = (entry) => `<li class="slot slot--${entry.role}">
     <div class="slot-caption">
       <span class="slot-role">${note(entry)}</span>
       <strong>${escape(entry.name)}</strong>
-      <span class="slot-handle">@${entry.handle}</span>
+      <span class="slot-handle" style="--handle-length:${entry.handle.length + 1}">@${entry.handle}</span>
     </div>
   </a>
 </li>`;
@@ -97,7 +97,7 @@ const html = `<!doctype html>
   <meta property="og:image" content="${base}/assets/share.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Tiboes Assemble in acid green and pink with the original Tibo portrait and eight surrounding avatars.">
+  <meta property="og:image:alt" content="Tiboes Assemble in acid green and pink with the original Tibo portrait surrounded by the avatar roster.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:creator" content="@${host.handle}">
   <meta name="twitter:title" content="Tiboes Assemble">
@@ -172,7 +172,7 @@ await mkdir(dist);
 await cp(publicDir, dist, { recursive: true });
 await Promise.all([
   writeFile(new URL('index.html', dist), html),
-  writeFile(new URL('llms.txt', dist), `# Tiboes Assemble\n\n> ${description}\n\nThe original Tibo is [@${original.handle}](${profile(original)}). The other portraits are avatar variants from the thread. [@${host.handle}](${profile(host)}) is the collector and contact.\n\n- [Avatar roster](${base}/#roster)\n- [Original X thread](${thread})\n- [DM Jonny to join or request avatar removal](${dm})\n\n## Accounts\n\n${people}\n`),
+  writeFile(new URL('llms.txt', dist), `# Tiboes Assemble\n\n> ${description}\n\nThe original Tibo is [@${original.handle}](${profile(original)}). The surrounding portraits are avatar variants included in the roster. [@${host.handle}](${profile(host)}) is the collector and contact.\n\n- [Avatar roster](${base}/#roster)\n- [Original X thread](${thread})\n- [DM Jonny to join or request avatar removal](${dm})\n\n## Accounts\n\n${people}\n`),
   writeFile(new URL('robots.txt', dist), `User-agent: *\nAllow: /\n\nSitemap: ${base}/sitemap.xml\n`),
   writeFile(new URL('sitemap.xml', dist), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${base}/</loc></url></urlset>\n`)
 ]);

@@ -320,11 +320,16 @@ canvas { pointer-events: none; }
   background: linear-gradient(145deg, #ff7baa39, transparent 73%);
 }
 .slot-picture img { height: 100%; object-fit: cover; object-position: 50% 39%; }
-.slot-caption { display: grid; justify-items: start; gap: 1px; padding: .38rem clamp(.3rem, .66vw, .65rem); }
+.slot-caption { display: grid; grid-template-columns: minmax(0, 1fr); container-type: inline-size; justify-items: start; gap: 1px; padding: .38rem clamp(.3rem, .66vw, .65rem); }
 .slot-caption strong { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: clamp(.86rem, 1.23vw, 1.12rem); line-height: 1.04; }
 .slot-role, .slot-handle { font: 500 clamp(.61rem, .83vw, .76rem)/1.23 var(--mono); }
 .slot-role { color: var(--pink); text-transform: uppercase; letter-spacing: .08em; }
-.slot-handle { color: var(--muted); overflow-wrap: anywhere; }
+.slot-handle {
+  color: var(--muted);
+  /* Leave room for the full handle in Plex Mono, including the @. */
+  font-size: min(clamp(.61rem, .83vw, .76rem), calc(160cqw / var(--handle-length)));
+  white-space: nowrap;
+}
 .slot--original .slot-caption { background: var(--acid); color: var(--ink); }
 .slot--original :is(.slot-role, .slot-handle) { color: #3a4630; }
 .slot--original .person-link:focus-visible { outline-color: var(--white); }
@@ -346,7 +351,7 @@ canvas { pointer-events: none; }
   .slot-caption strong { font-size: clamp(.75rem, 1.4vw, .98rem); }
 }
 @media (max-width: 919px) {
-  .contact-sheet { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .contact-sheet { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 @media (max-width: 767px) and (orientation: portrait) {
   .hero {
