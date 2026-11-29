@@ -39,14 +39,14 @@ const point = (entry, i) => {
     ? orbit[0]
     : [50 + 36 * Math.cos(i * 2 * Math.PI / (roster.length - 1)), 48 + 34 * Math.sin(i * 2 * Math.PI / (roster.length - 1))];
   return `<li class="blip blip--${entry.role}" style="--x:${x}%;--y:${y}%">
-    <a class="blip-link" href="${profile(entry)}" data-handle="@${entry.handle}" data-role="${note(entry)}" ${i === 0 ? 'aria-current="true" ' : ''}aria-label="${escape(entry.name)} (@${entry.handle}), ${note(entry)} on X">
+    <a class="blip-link" href="${profile(entry)}" target="_blank" rel="noopener" data-handle="@${entry.handle}" data-role="${note(entry)}" ${i === 0 ? 'aria-current="true" ' : ''}aria-label="${escape(entry.name)} (@${entry.handle}), ${note(entry)} on X">
       <img src="${portrait(entry)}" alt="" width="400" height="400"${i === 0 ? ' fetchpriority="high"' : ''}>
     </a>
     ${entry.role === 'original' ? '<span class="blip-label">ORIGINAL</span>' : ''}
   </li>`;
 };
 const slot = (entry) => `<li class="slot slot--${entry.role}">
-  <a class="person-link" href="${profile(entry)}">
+  <a class="person-link" href="${profile(entry)}" target="_blank" rel="noopener">
     <div class="slot-picture" aria-hidden="true"><img src="${portrait(entry)}" alt="${escape(entry.name)}’s X avatar" width="400" height="400" loading="lazy"></div>
     <div class="slot-caption">
       <span class="slot-role">${note(entry)}</span>
@@ -115,8 +115,8 @@ const html = `<!doctype html>
 <body>
   <a class="skip" href="#roster">Skip to avatars</a>
   <header class="mast wrap">
-    <a class="brand" href="/" aria-label="Tiboes Assemble home">${sigil}<span>TIBOES<span class="brand-accent">.</span></span></a>
-    <a class="mast-dm" href="${dm}" aria-label="DM to join / out: request to join or have your avatar removed" title="DM Jonny to join or request avatar removal">DM to join / out</a>
+    <a class="brand" href="/" target="_blank" rel="noopener" aria-label="Tiboes Assemble home">${sigil}<span>TIBOES<span class="brand-accent">.</span></span></a>
+    <a class="mast-dm" href="${dm}" target="_blank" rel="noopener" aria-label="DM to join / out: request to join or have your avatar removed" title="DM Jonny to join or request avatar removal">DM to join / out</a>
   </header>
 
   <main id="main">
@@ -124,9 +124,9 @@ const html = `<!doctype html>
       <div class="hero-copy">
         <p class="kicker"><span class="live-dot"></span> THE TIBO MULTIVERSE</p>
         <h1 id="page-title"><span>TIBOES</span> <span class="title-pink">ASSEMBLE</span></h1>
-        <p class="hero-description"><strong>One Tibo. Many Tiboes.</strong> <br> <span>An X avatar collection that started with <a href="${profile(original)}">@${original.handle}</a>.</span></p>
+        <p class="hero-description"><strong>One Tibo. Many Tiboes.</strong> <br> <span>An X avatar collection that started with <a href="${profile(original)}" target="_blank" rel="noopener">@${original.handle}</a>.</span></p>
         <div class="hero-actions">
-          <a class="action" href="${thread}">${sigil} Original X thread</a>
+          <a class="action" href="${thread}" target="_blank" rel="noopener">${sigil} Original X thread</a>
         </div>
       </div>
 
@@ -144,7 +144,7 @@ const html = `<!doctype html>
           <div class="scanner-readout">
             <div class="readout-person" aria-live="polite" aria-atomic="true">
               <span id="readout-role">${note(original)}</span>
-              <a id="readout-handle" href="${profile(original)}">@${original.handle}</a>
+              <a id="readout-handle" href="${profile(original)}" target="_blank" rel="noopener">@${original.handle}</a>
             </div>
             <button class="seek-button" type="button" aria-label="Seek next signal" hidden>Seek</button>
           </div>
@@ -156,7 +156,7 @@ const html = `<!doctype html>
       <div class="wrap">
         <div class="roster-heading">
           <h2 id="roster-title">THE ROSTER<span>.</span></h2>
-          <a href="${thread}">Original X thread</a>
+          <a href="${thread}" target="_blank" rel="noopener">Original X thread</a>
         </div>
         <ul class="contact-sheet" role="list" style="--count:${roster.length}">${roster.map(slot).join('')}</ul>
       </div>
